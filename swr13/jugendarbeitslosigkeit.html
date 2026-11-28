@@ -1,9 +1,4 @@
-<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jugendarbeitslosigkeit bekämpfen</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Jugendarbeitslosigkeit bekämpfen</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -34,6 +29,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 18px; line-height: 1.45;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -63,17 +59,16 @@ kbd { font-family: var(--body); border: 1px solid var(--line); border-radius: 4p
 /* Schritt 2 und 3: Karten */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 .card { text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; min-width: 0; position: relative; transition: background .2s, border-color .2s; }
-.card .t { font-weight: 700; font-size: 1.12rem; line-height: 1.25; padding-right: 26px; }
+.card .t { font-weight: 700; font-size: 1.12rem; line-height: 1.25; }
 .card .b { font-size: .95rem; color: var(--muted); }
 .card .w { font-size: .92rem; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
 .card .w .aber { display: block; color: var(--warn); margin-top: 3px; }
-.card .tag { position: absolute; top: 10px; right: 10px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .card.found { background: var(--ok-soft); border-color: var(--ok); }
-.card.found .tag { color: var(--ok); }
 .card.extra { background: var(--extra-soft); border-color: var(--extra); border-style: dashed; }
-.card.extra .tag { color: var(--extra); }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
-.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; border: 2px solid var(--line); background: var(--surface); }
+.legend .active { color: var(--fg); font-weight: 700; }
+.legend .hint { font-style: italic; }
+.legend .lf::before, .legend .le::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; border: 2px solid var(--line); background: var(--surface); }
 .legend .lf::before { background: var(--ok-soft); border-color: var(--ok); }
 .legend .le::before { background: var(--extra-soft); border-color: var(--extra); border-style: dashed; }
 
@@ -87,10 +82,7 @@ kbd { font-family: var(--body); border: 1px solid var(--line); border-radius: 4p
 .col .cards { display: grid; gap: 10px; }
 @media (max-width: 760px) { .board { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
-</style>
-</head>
-<body>
-
+</style></head><body>
 
 <main>
   <div class="top">
@@ -101,25 +93,23 @@ kbd { font-family: var(--body); border: 1px solid var(--line); border-radius: 4p
   <section class="start" id="s1">
     <span class="kicker">Spanien 24,9 % · Schweden 24,3 % · EU 15,2 % · Deutschland 7,1 %</span>
     <p class="q">Sie sind Arbeitsministerin oder Arbeitsminister. Was tun Sie?</p>
-    <p>Sammeln Sie Vorschläge im Gespräch. Danach den Erwartungshorizont einblenden und die genannten Maßnahmen anklicken.</p>
+    <p>Vorschläge im Gespräch sammeln. Danach den Erwartungshorizont einblenden und die genannten Maßnahmen anklicken.</p>
     <button class="primary" id="go2">Erwartungshorizont einblenden</button>
   </section>
 
   <section id="s2" hidden>
     <div class="toolbar">
-      <button class="secondary" id="tWirk" aria-pressed="false">Wirkungen zeigen</button>
-      <button class="secondary" id="tExtra" aria-pressed="false">Nicht genannte hervorheben</button>
+      <button class="secondary" id="tMode" aria-pressed="false">Weitere Maßnahmen besprechen</button>
       <button class="primary" id="go3">Systematik erarbeiten</button>
       <span class="spacer"></span>
       <button class="ghost" id="reset">Neu starten</button>
     </div>
-    <div class="legend" style="margin-top:12px"><span class="lf">im Gespräch genannt (anklicken)</span><span class="le" id="legExtra" hidden>zusätzlich besprechen</span></div>
+    <div class="legend" style="margin-top:12px"><span class="lf" id="legFound">im Gespräch genannt</span><span class="le" id="legExtra">weitere Maßnahmen</span><span id="legHint" class="hint"></span></div>
     <div class="grid" id="grid" style="margin-top:12px"></div>
   </section>
 
   <section id="s3" hidden>
     <div class="toolbar">
-      <button class="secondary" id="tWirk3" aria-pressed="false">Wirkungen zeigen</button>
       <button class="secondary" id="openAll">Alle Überschriften aufdecken</button>
       <span class="spacer"></span>
       <button class="ghost" id="back">Zurück zur Übersicht</button>
@@ -128,7 +118,7 @@ kbd { font-family: var(--body); border: 1px solid var(--line); border-radius: 4p
     <div class="board" id="board"></div>
   </section>
 
-  <p class="keys">Tasten: <kbd>W</kbd> Wirkungen · <kbd>H</kbd> nicht genannte hervorheben · <kbd>S</kbd> Systematik · <kbd>Esc</kbd> zurück</p>
+  <p class="keys">Tasten: <kbd>W</kbd> zwischen genannt und weitere wechseln · <kbd>S</kbd> Systematik · <kbd>Esc</kbd> zurück · erneuter Klick auf eine Karte nimmt die Markierung zurück</p>
 </main>
 
 <script>
@@ -150,28 +140,32 @@ const M = [
   { id: 'prog', c: 'k', t: 'Beschäftigungsprogramme', b: 'staatlich geförderte Stellen für junge Arbeitslose', w: 'junge Menschen sammeln Berufserfahrung und haben ein Einkommen' },
   { id: 'mob', c: 'a', t: 'Mobilitätshilfen', b: 'Zuschüsse für Umzug oder Pendeln', w: 'Jugendliche können Stellen in anderen Regionen annehmen' }
 ];
-const state = { found: new Set(), extra: false, wirk: false, open: new Set() };
+// mark: id -> 'found' | 'extra'. mode: was ein Klick auf eine unmarkierte Karte setzt
+const state = { mark: new Map(), mode: 'found', open: new Set() };
 const $ = id => document.getElementById(id);
 
 function cardEl(m) {
   const el = document.createElement('button');
-  el.className = 'card' + (state.found.has(m.id) ? ' found' : (state.extra ? ' extra' : ''));
-  el.setAttribute('aria-pressed', state.found.has(m.id));
-  const tag = state.found.has(m.id) ? '✓ genannt' : (state.extra ? 'zusätzlich' : '');
-  el.innerHTML = `<span class="tag">${tag}</span><span class="t">${m.t}</span><span class="b">${m.b}</span>` +
-    (state.wirk ? `<span class="w">${m.w}${m.aber ? `<span class="aber">${m.aber}</span>` : ''}</span>` : '');
+  const mk = state.mark.get(m.id);
+  el.className = 'card' + (mk ? ' ' + mk : '');
+  el.setAttribute('aria-pressed', !!mk);
+  el.innerHTML = `<span class="t">${m.t}</span><span class="b">${m.b}</span>` +
+    (mk ? `<span class="w">${m.w}${m.aber ? `<span class="aber">${m.aber}</span>` : ''}</span>` : '');
   el.addEventListener('click', () => {
-    state.found.has(m.id) ? state.found.delete(m.id) : state.found.add(m.id);
+    mk ? state.mark.delete(m.id) : state.mark.set(m.id, state.mode);
     render();
   });
   return el;
 }
+function setMode(mode) { state.mode = mode; render(); }
 function render() {
-  const g = $('grid'); g.replaceChildren(...M.map(cardEl));
-  $('legExtra').hidden = !state.extra;
-  for (const id of ['tWirk', 'tWirk3']) { $(id).setAttribute('aria-pressed', state.wirk); $(id).textContent = state.wirk ? 'Wirkungen ausblenden' : 'Wirkungen zeigen'; }
-  $('tExtra').setAttribute('aria-pressed', state.extra);
-  $('tExtra').textContent = state.extra ? 'Hervorhebung aufheben' : 'Nicht genannte hervorheben';
+  $('grid').replaceChildren(...M.map(cardEl));
+  const extra = state.mode === 'extra';
+  $('tMode').setAttribute('aria-pressed', extra);
+  $('tMode').textContent = extra ? 'Zurück zu: genannte Maßnahmen' : 'Weitere Maßnahmen besprechen';
+  $('legFound').classList.toggle('active', !extra);
+  $('legExtra').classList.toggle('active', extra);
+  $('legHint').textContent = extra ? 'Klick markiert jetzt als weitere Maßnahme' : 'Klick markiert als genannt';
   const b = $('board'); b.replaceChildren();
   for (const [key, col] of Object.entries(COLS)) {
     const c = document.createElement('div');
@@ -191,20 +185,16 @@ function show(n) { for (const i of [1, 2, 3]) $('s' + i).hidden = i !== n; windo
 $('go2').onclick = () => show(2);
 $('go3').onclick = () => show(3);
 $('back').onclick = () => show(2);
-$('tWirk').onclick = $('tWirk3').onclick = () => { state.wirk = !state.wirk; render(); };
-$('tExtra').onclick = () => { state.extra = !state.extra; render(); };
+$('tMode').onclick = () => setMode(state.mode === 'extra' ? 'found' : 'extra');
 $('openAll').onclick = () => { Object.keys(COLS).forEach(k => state.open.add(k)); render(); };
-$('reset').onclick = () => { state.found.clear(); state.extra = false; state.wirk = false; state.open.clear(); render(); show(1); };
+$('reset').onclick = () => { state.mark.clear(); state.mode = 'found'; state.open.clear(); render(); show(1); };
 document.addEventListener('keydown', e => {
   if (e.target.closest('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k === 'w') { state.wirk = !state.wirk; render(); }
-  else if (k === 'h') { state.extra = !state.extra; render(); if ($('s1').hidden === false) show(2); }
+  if (k === 'w') setMode(state.mode === 'extra' ? 'found' : 'extra');
   else if (k === 's') show(3);
   else if (k === 'escape') show($('s3').hidden ? 1 : 2);
 });
 render();
 </script>
-
-</body>
-</html>
+</body></html>

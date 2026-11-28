@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jugendarbeitslosigkeit bekämpfen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: Beamer-Tool in drei Schritten. Leitfrage, dann Erwartungshorizont als Kartenraster (Klick = genannt), dann Sortierung in drei Spalten mit verdeckten Überschriften */
+:root {
+  --bg: #eef1f4; --surface: #ffffff; --fg: #1c2530; --muted: #5b6774; --line: #d3d9e0;
+  --staat: #1f6f78; --markt: #b5651d; --mitte: #6b5ca5;
+  --staat-soft: #d8ecee; --markt-soft: #f6e4d2; --mitte-soft: #e6e1f3;
+  --ok: #2e7d32; --ok-soft: #dcefdc; --extra: #b5651d; --extra-soft: #fbf0e4; --warn: #b3261e; --focus: #2f5fd0;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171d; --surface: #1b232c; --fg: #e8edf2; --muted: #9aa7b4; --line: #2e3a46;
+    --staat: #5bb8c2; --markt: #e39a55; --mitte: #a99be0;
+    --staat-soft: #18363a; --markt-soft: #3d2a18; --mitte-soft: #2a2540;
+    --ok: #7bc77f; --ok-soft: #1d3320; --extra: #e39a55; --extra-soft: #33261a; --warn: #f08a80; --focus: #8fb0ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171d; --surface: #1b232c; --fg: #e8edf2; --muted: #9aa7b4; --line: #2e3a46;
+  --staat: #5bb8c2; --markt: #e39a55; --mitte: #a99be0;
+  --staat-soft: #18363a; --markt-soft: #3d2a18; --mitte-soft: #2a2540;
+  --ok: #7bc77f; --ok-soft: #1d3320; --extra: #e39a55; --extra-soft: #33261a; --warn: #f08a80; --focus: #8fb0ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 18px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+main { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.1; margin: 0; text-wrap: balance; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.kicker { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+button { font: inherit; cursor: pointer; color: inherit; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.primary { background: var(--fg); color: var(--surface); border: none; border-radius: 10px; padding: 11px 20px; font-weight: 600; }
+.secondary { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; font-weight: 600; }
+.secondary[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg) inset; }
+.ghost { background: none; border: none; color: var(--muted); text-decoration: underline; padding: 6px 0; }
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.toolbar .spacer { flex: 1; }
+.keys { font-size: .85rem; color: var(--muted); }
+kbd { font-family: var(--body); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+
+/* Schritt 1 */
+.start { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: clamp(24px, 5vw, 56px); display: grid; gap: 22px; justify-items: start; }
+.start .q { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 5vw, 3.4rem); line-height: 1.1; margin: 0; text-wrap: balance; max-width: 22ch; }
+.start p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+/* Schritt 2 und 3: Karten */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.card { text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; min-width: 0; position: relative; transition: background .2s, border-color .2s; }
+.card .t { font-weight: 700; font-size: 1.12rem; line-height: 1.25; padding-right: 26px; }
+.card .b { font-size: .95rem; color: var(--muted); }
+.card .w { font-size: .92rem; border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 4px; }
+.card .w .aber { display: block; color: var(--warn); margin-top: 3px; }
+.card .tag { position: absolute; top: 10px; right: 10px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.card.found { background: var(--ok-soft); border-color: var(--ok); }
+.card.found .tag { color: var(--ok); }
+.card.extra { background: var(--extra-soft); border-color: var(--extra); border-style: dashed; }
+.card.extra .tag { color: var(--extra); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; border: 2px solid var(--line); background: var(--surface); }
+.legend .lf::before { background: var(--ok-soft); border-color: var(--ok); }
+.legend .le::before { background: var(--extra-soft); border-color: var(--extra); border-style: dashed; }
+
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.col { border-radius: 14px; padding: 12px; display: grid; gap: 10px; align-content: start; min-width: 0; background: var(--surface); border: 1px solid var(--line); }
+.col .head { border: none; border-radius: 10px; padding: 12px; text-align: center; font-family: var(--display); font-weight: 800; font-size: 1.3rem; background: var(--line); color: var(--muted); min-height: 72px; display: grid; place-items: center; }
+.col .head small { display: block; font-family: var(--body); font-weight: 600; font-size: .9rem; }
+.col.open.k { background: var(--staat-soft); } .col.open.k .head { background: var(--staat); color: var(--surface); }
+.col.open.f { background: var(--markt-soft); } .col.open.f .head { background: var(--markt); color: var(--surface); }
+.col.open.a { background: var(--mitte-soft); } .col.open.a .head { background: var(--mitte); color: var(--surface); }
+.col .cards { display: grid; gap: 10px; }
+@media (max-width: 760px) { .board { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+
+
+<main>
+  <div class="top">
+    <h1>Was kann die Politik gegen Jugendarbeitslosigkeit tun?</h1>
+    <span class="kicker">SWR 13.2 · Wirtschaftspolitik</span>
+  </div>
+
+  <section class="start" id="s1">
+    <span class="kicker">Spanien 24,9 % · Schweden 24,3 % · EU 15,2 % · Deutschland 7,1 %</span>
+    <p class="q">Sie sind Arbeitsministerin oder Arbeitsminister. Was tun Sie?</p>
+    <p>Sammeln Sie Vorschläge im Gespräch. Danach den Erwartungshorizont einblenden und die genannten Maßnahmen anklicken.</p>
+    <button class="primary" id="go2">Erwartungshorizont einblenden</button>
+  </section>
+
+  <section id="s2" hidden>
+    <div class="toolbar">
+      <button class="secondary" id="tWirk" aria-pressed="false">Wirkungen zeigen</button>
+      <button class="secondary" id="tExtra" aria-pressed="false">Nicht genannte hervorheben</button>
+      <button class="primary" id="go3">Systematik erarbeiten</button>
+      <span class="spacer"></span>
+      <button class="ghost" id="reset">Neu starten</button>
+    </div>
+    <div class="legend" style="margin-top:12px"><span class="lf">im Gespräch genannt (anklicken)</span><span class="le" id="legExtra" hidden>zusätzlich besprechen</span></div>
+    <div class="grid" id="grid" style="margin-top:12px"></div>
+  </section>
+
+  <section id="s3" hidden>
+    <div class="toolbar">
+      <button class="secondary" id="tWirk3" aria-pressed="false">Wirkungen zeigen</button>
+      <button class="secondary" id="openAll">Alle Überschriften aufdecken</button>
+      <span class="spacer"></span>
+      <button class="ghost" id="back">Zurück zur Übersicht</button>
+    </div>
+    <p class="keys" style="margin:10px 0 12px">Nach welchem Prinzip sind die Maßnahmen sortiert? Überschrift anklicken zum Aufdecken.</p>
+    <div class="board" id="board"></div>
+  </section>
+
+  <p class="keys">Tasten: <kbd>W</kbd> Wirkungen · <kbd>H</kbd> nicht genannte hervorheben · <kbd>S</kbd> Systematik · <kbd>Esc</kbd> zurück</p>
+</main>
+
+<script>
+const COLS = {
+  k: { name: 'nachfrageorientiert', sub: 'Keynes: Der Staat stärkt die Nachfrage' },
+  f: { name: 'angebotsorientiert', sub: 'Friedman: bessere Bedingungen für Unternehmen' },
+  a: { name: 'Arbeitsmarktpolitik', sub: 'Angebot und Nachfrage zusammenbringen' }
+};
+// Reihenfolge im Erwartungshorizont bewusst gemischt
+const M = [
+  { id: 'inv', c: 'k', t: 'Staat investiert mehr', b: 'z. B. Schulen sanieren, Bahn und Glasfaser ausbauen', w: 'mehr Aufträge → Betriebe brauchen mehr Personal → auch Berufseinsteiger werden eingestellt' },
+  { id: 'ust', c: 'f', t: 'Unternehmenssteuern senken', b: 'Körperschaftsteuer dauerhaft senken', w: 'mehr Gewinn bleibt im Betrieb → mehr Investitionen → mehr Arbeitsplätze' },
+  { id: 'verm', c: 'a', t: 'Arbeitsvermittlung', b: 'Jugendberufsagenturen, Online-Jobbörsen', w: 'freie Stellen werden schneller mit passenden Bewerbern besetzt' },
+  { id: 'mil', c: 'f', t: 'Einstiegsmindestlohn', b: 'niedrigerer Mindestlohn für unter 25-Jährige (wie in den Niederlanden)', w: 'junge, gering qualifizierte Arbeitskräfte werden günstiger → mehr Einstellungen', aber: 'Umstritten: Für Keynes stärkt ein höherer Mindestlohn die Kaufkraft.' },
+  { id: 'hh', c: 'k', t: 'Haushalte entlasten', b: 'Einkommensteuer befristet senken, Kindergeld erhöhen', w: 'mehr Kaufkraft → mehr Konsum → Unternehmen produzieren mehr und stellen ein' },
+  { id: 'dual', c: 'f', t: 'Duale Ausbildung ausbauen', b: 'Ausbildung in Betrieb und Berufsschule, Ausbildungsgarantie', w: 'Qualifikation passt zu dem, was Betriebe suchen → schneller Übergang in den Job' },
+  { id: 'ksch', c: 'f', t: 'Kündigungsschutz lockern', b: 'längere Probezeit für Berufseinsteiger', w: 'Einstellen wird weniger riskant → Betriebe geben Jüngeren eher eine Chance', aber: 'Umstritten: unsichere Jobs, in Spanien hängen viele Junge in befristeten Verträgen fest.' },
+  { id: 'ber', c: 'a', t: 'Beratung und Training', b: 'Berufsberatung, Bewerbungstraining', w: 'Jugendliche finden schneller eine passende Stelle' },
+  { id: 'prog', c: 'k', t: 'Beschäftigungsprogramme', b: 'staatlich geförderte Stellen für junge Arbeitslose', w: 'junge Menschen sammeln Berufserfahrung und haben ein Einkommen' },
+  { id: 'mob', c: 'a', t: 'Mobilitätshilfen', b: 'Zuschüsse für Umzug oder Pendeln', w: 'Jugendliche können Stellen in anderen Regionen annehmen' }
+];
+const state = { found: new Set(), extra: false, wirk: false, open: new Set() };
+const $ = id => document.getElementById(id);
+
+function cardEl(m) {
+  const el = document.createElement('button');
+  el.className = 'card' + (state.found.has(m.id) ? ' found' : (state.extra ? ' extra' : ''));
+  el.setAttribute('aria-pressed', state.found.has(m.id));
+  const tag = state.found.has(m.id) ? '✓ genannt' : (state.extra ? 'zusätzlich' : '');
+  el.innerHTML = `<span class="tag">${tag}</span><span class="t">${m.t}</span><span class="b">${m.b}</span>` +
+    (state.wirk ? `<span class="w">${m.w}${m.aber ? `<span class="aber">${m.aber}</span>` : ''}</span>` : '');
+  el.addEventListener('click', () => {
+    state.found.has(m.id) ? state.found.delete(m.id) : state.found.add(m.id);
+    render();
+  });
+  return el;
+}
+function render() {
+  const g = $('grid'); g.replaceChildren(...M.map(cardEl));
+  $('legExtra').hidden = !state.extra;
+  for (const id of ['tWirk', 'tWirk3']) { $(id).setAttribute('aria-pressed', state.wirk); $(id).textContent = state.wirk ? 'Wirkungen ausblenden' : 'Wirkungen zeigen'; }
+  $('tExtra').setAttribute('aria-pressed', state.extra);
+  $('tExtra').textContent = state.extra ? 'Hervorhebung aufheben' : 'Nicht genannte hervorheben';
+  const b = $('board'); b.replaceChildren();
+  for (const [key, col] of Object.entries(COLS)) {
+    const c = document.createElement('div');
+    const isOpen = state.open.has(key);
+    c.className = 'col ' + key + (isOpen ? ' open' : '');
+    const h = document.createElement('button');
+    h.className = 'head';
+    h.innerHTML = isOpen ? `<span>${col.name}<small>${col.sub}</small></span>` : '?';
+    h.setAttribute('aria-label', isOpen ? col.name : 'Überschrift aufdecken');
+    h.addEventListener('click', () => { isOpen ? state.open.delete(key) : state.open.add(key); render(); });
+    const list = document.createElement('div'); list.className = 'cards';
+    list.append(...M.filter(m => m.c === key).map(cardEl));
+    c.append(h, list); b.append(c);
+  }
+}
+function show(n) { for (const i of [1, 2, 3]) $('s' + i).hidden = i !== n; window.scrollTo(0, 0); }
+$('go2').onclick = () => show(2);
+$('go3').onclick = () => show(3);
+$('back').onclick = () => show(2);
+$('tWirk').onclick = $('tWirk3').onclick = () => { state.wirk = !state.wirk; render(); };
+$('tExtra').onclick = () => { state.extra = !state.extra; render(); };
+$('openAll').onclick = () => { Object.keys(COLS).forEach(k => state.open.add(k)); render(); };
+$('reset').onclick = () => { state.found.clear(); state.extra = false; state.wirk = false; state.open.clear(); render(); show(1); };
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'w') { state.wirk = !state.wirk; render(); }
+  else if (k === 'h') { state.extra = !state.extra; render(); if ($('s1').hidden === false) show(2); }
+  else if (k === 's') show(3);
+  else if (k === 'escape') show($('s3').hidden ? 1 : 2);
+});
+render();
+</script>
+
+</body>
+</html>

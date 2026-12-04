@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jugendhilfe: Was gehört dazu?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE: sachlich, ruhig, wie eine Beratungsakte im Jugendamt
+   IDEA: Karteikarte auf dem Schreibtisch, eine Karte nach der anderen
+   PICTURE: die aktuelle Fallkarte groß, darunter die Entscheidungsknöpfe
+   COLOUR and TYPE: Weiß, Tinte, ein tiefes Petrol als Akzent, Rot für falsch, Grün für richtig. Caslon für Titel, Inter für Text
+   LAYOUT: eine Spalte, Fortschritt oben, Zusammenfassung am Ende */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f4f2,#101416);--card:light-dark(#ffffff,#1a2023);--ink:light-dark(#16181b,#e9ecee);
+ --muted:light-dark(#5d646b,#9aa3aa);--line:light-dark(#d6d8da,#2f373c);--acc:light-dark(#0b5d63,#5fb7bd);
+ --acc-soft:light-dark(#e3f0f0,#183235);--ok:light-dark(#2e7d32,#7cc47f);--ok-soft:light-dark(#e6f3e6,#1d3320);
+ --no:light-dark(#c62828,#ef8a8a);--no-soft:light-dark(#fbe7e7,#3a1f1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip;
+ padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:760px;margin:0 auto;display:grid;gap:18px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:clamp(22px,4.5vw,28px)}
+p{margin:0}
+.sub{color:var(--muted)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tab{font:inherit;font-size:15px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.tab[aria-current=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,30px);display:grid;gap:16px;box-shadow:0 1px 0 var(--line)}
+.count{font-size:14px;color:var(--muted);font-weight:600}
+.big{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(21px,4.6vw,27px);line-height:1.3}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{font:inherit;text-align:left;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}
+.two .opt{text-align:center;font-weight:700;font-size:19px}
+.opt small{display:block;color:var(--muted);font-size:13px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:focus-visible,.tab:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);opacity:1}
+.opt.wrong{border-color:var(--no);background:var(--no-soft);opacity:1}
+.fb{border-left:4px solid var(--acc);background:var(--acc-soft);padding:12px 14px;border-radius:0 10px 10px 0;display:grid;gap:6px}
+.fb b.v{font-size:18px}.fb.ok{border-color:var(--ok)}.fb.ok b.v{color:var(--ok)}.fb.no{border-color:var(--no)}.fb.no b.v{color:var(--no)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:1px 10px;justify-self:start}
+.go{font:inherit;font-weight:700;background:var(--ink);color:var(--card);border:0;border-radius:10px;padding:12px 22px;cursor:pointer;min-height:48px;justify-self:end}
+.score{font-size:15px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.col{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:6px;align-content:start;background:var(--card)}
+.col h3{margin:0;font-size:15px;line-height:1.3}.col h3 small{display:block;color:var(--muted);font-weight:400}
+.col.none{border-style:dashed}
+.chip{font-size:14px;padding:5px 9px;border-radius:7px;background:var(--acc-soft)}
+.col.none .chip{background:var(--bg)}
+.pr{display:grid;gap:12px;counter-reset:p;padding:0;margin:0;list-style:none}
+.pr li{display:grid;grid-template-columns:36px 1fr;gap:4px 10px;align-items:start}
+.pr li::before{counter-increment:p;content:counter(p);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--card);display:grid;place-items:center;font-weight:700}
+.pr b{font-size:18px}.pr span{color:var(--muted);font-size:15px}
+.ages{display:flex;flex-wrap:wrap;gap:8px}.ages div{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+.ages b{display:block;font-size:20px;font-family:"Libre Caslon Text",Georgia,serif}
+@media(max-width:480px){.opts.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header style="display:grid;gap:6px">
+    <h1>Kinder- und Jugendhilfe</h1>
+    <p class="sub">Bearbeiten Sie die zwei Teile zu zweit. Erst entscheiden, dann die Begründung lesen.</p>
+  </header>
+  <nav class="bar" id="nav">
+    <button class="tab" data-v="a">1 Was gehört dazu?</button>
+    <button class="tab" data-v="b">2 Darf das Jugendamt das?</button>
+    <button class="tab" data-v="c">Überblick</button>
+  </nav>
+  <div class="prog"><i id="pg" style="width:0"></i></div>
+  <section id="play"></section>
+</main>
+
+<script>
+{
+const A=[
+ {t:"Kindergarten",a:2,e:"Kindergärten, Krippen und Horte fördern Kinder in Tageseinrichtungen. Das ist ein eigener Leistungsbereich der Jugendhilfe."},
+ {t:"Kinderstation im Krankenhaus",a:5,e:"Medizinische Behandlung zahlt die Krankenversicherung. Mit Erziehung und Förderung im Sinne der Jugendhilfe hat sie nichts zu tun."},
+ {t:"Seniorenheim",a:5,e:"Die Pflege alter Menschen ist Sache der Pflegeversicherung und der Sozialhilfe. Jugendhilfe ist für junge Menschen unter 27 da."},
+ {t:"Jugendzentrum mit offenem Treff",a:0,e:"Freizeitangebote für alle Jugendlichen sind Jugendarbeit. Niemand muss dafür ein Problem haben."},
+ {t:"Streetworker am Bahnhof",a:0,e:"Streetwork hilft benachteiligten Jugendlichen, sich zu integrieren. Das ist Jugendsozialarbeit, ebenso die Schulsozialarbeit."},
+ {t:"Elternkurs „Starke Eltern, starke Kinder“",a:1,e:"Kurse und Beratung für alle Eltern stärken die Erziehung in der Familie. Sie sind vorbeugend und niedrigschwellig."},
+ {t:"Mutter-Kind-Haus für eine junge Alleinerziehende",a:1,e:"Gemeinsame Wohnformen für Mütter oder Väter mit kleinen Kindern gehören zur Förderung der Erziehung in der Familie."},
+ {t:"Erziehungsberatungsstelle",a:3,e:"Wenn es in einer Familie konkrete Erziehungsprobleme gibt, helfen Hilfen zur Erziehung. Die Erziehungsberatung ist die bekannteste davon."},
+ {t:"Wohngruppe in einem Kinderheim",a:3,e:"Kann ein Kind nicht zu Hause leben, ist die Heimerziehung eine Hilfe zur Erziehung. Sie kommt erst, wenn mildere Hilfen nicht reichen."},
+ {t:"Kinder- und Jugendnotdienst, der Kinder sofort aufnimmt",a:4,e:"Die Inobhutnahme ist kein Angebot, sondern eine Schutzaufgabe des Jugendamts. Sie gehört zu den anderen Aufgaben."},
+ {t:"Jugendgerichtshilfe im Strafprozess",a:4,e:"Steht ein Jugendlicher vor Gericht, wirkt das Jugendamt mit. Das ist eine andere Aufgabe und eine Brücke zum Jugendstrafrecht."},
+ {t:"Förderschule",a:5,e:"Schulen gehören zum Bildungssystem des Landes, nicht zur Jugendhilfe. Jugendhilfe und Schule arbeiten aber eng zusammen."}
+];
+const CAT=[
+ ["Jugendarbeit und Jugendsozialarbeit","für alle jungen Menschen"],
+ ["Förderung der Erziehung in der Familie","Unterstützung für Eltern"],
+ ["Kita und Tagespflege","Förderung von Kindern"],
+ ["Hilfen zur Erziehung","bei Erziehungsproblemen"],
+ ["Andere Aufgaben","Schutz und Mitwirkung, z. B. Inobhutnahme"],
+ ["Keine Jugendhilfe","andere Zuständigkeit"]
+];
+const B=[
+ {t:"Eine Mitarbeiterin des Jugendamts findet, dass Familie Yilmaz zu wenig gemeinsam unternimmt. Sie ordnet an, dass die Familie jedes Wochenende einen Ausflug macht.",a:0,p:"Vorrang der Eltern",e:"Erziehung ist zuerst das Recht und die Pflicht der Eltern (Art. 6 Abs. 2 GG). Der Staat schreibt Familien nicht vor, wie sie leben, solange das Kind nicht gefährdet ist."},
+ {t:"Die Eltern von Tom (8) lehnen eine angebotene Erziehungsberatung ab. Tom geht es gut. Muss das Jugendamt das hinnehmen?",a:1,p:"Leistungen sind Angebote",e:"Leistungen der Jugendhilfe sind Angebote. Die Familie entscheidet selbst, ob sie sie annimmt."},
+ {t:"Mia (6) kommt immer wieder mit blauen Flecken in die Kita. Die Eltern verweigern jedes Gespräch. Darf das Jugendamt auch gegen den Willen der Eltern handeln?",a:1,p:"Wächteramt des Staates",e:"Über die Erziehung durch die Eltern wacht die staatliche Gemeinschaft. Ist das Wohl des Kindes gefährdet, muss das Jugendamt handeln, notfalls gegen den Willen der Eltern. Genaueres folgt beim Kinderschutz."},
+ {t:"Lena (15) streitet ständig mit ihren Eltern. Sie möchte sich beim Jugendamt beraten lassen, ohne dass die Eltern davon erfahren. Geht das?",a:1,p:"Beteiligung junger Menschen",e:"Kinder und Jugendliche haben einen eigenen Anspruch auf Beratung. Sie ist auch ohne Wissen der Eltern möglich, wenn sonst der Zweck der Beratung scheitern würde (§ 8 SGB VIII)."},
+ {t:"Das Jugendamt beschließt für Jonas (13) die Erziehung in einer Tagesgruppe. Mit Jonas und seinen Eltern hat vorher niemand gesprochen. Ist das in Ordnung?",a:0,p:"Beteiligung junger Menschen",e:"Kinder, Jugendliche und Eltern müssen beraten und an der Entscheidung beteiligt werden. Bei längeren Hilfen wird gemeinsam ein Hilfeplan erstellt (§ 36 SGB VIII)."},
+ {t:"Familie Becker hat Erziehungsprobleme mit ihrem Sohn. Eine Familienhilfe zu Hause würde ausreichen. Das Jugendamt schlägt trotzdem gleich ein Heim vor. Ist das sinnvoll?",a:0,p:"So mild wie möglich",e:"Die Hilfe muss geeignet und notwendig sein. Unterstützung in der Familie geht vor, ein Kind aus der Familie zu nehmen ist der letzte Schritt."},
+ {t:"Für das Jugendzentrum in Bamberg gibt die Stadt Geld aus, obwohl dort Jugendliche ohne Probleme ihre Freizeit verbringen. Ist das eine Aufgabe der Jugendhilfe?",a:1,p:"Förderung für alle",e:"Jugendhilfe soll alle jungen Menschen in ihrer Entwicklung fördern, nicht nur in Krisen helfen. Ziel ist eine selbstbestimmte, eigenverantwortliche und gemeinschaftsfähige Persönlichkeit (§ 1 SGB VIII)."},
+ {t:"Kevin (22) hat nach Jahren in einer Wohngruppe eine eigene Wohnung, bricht aber seine Ausbildung ab und kommt allein nicht zurecht. Kann ihm die Jugendhilfe noch helfen?",a:1,p:"Junge Menschen bis 27",e:"Kevin ist ein junger Volljähriger. Die Jugendhilfe kann jungen Menschen bis unter 27 Jahren helfen, selbstständig zu werden."}
+];
+const ST={a:{i:0,pick:null,ok:0,res:[]},b:{i:0,pick:null,ok:0}};
+let view="a";
+const play=document.getElementById("play"),pg=document.getElementById("pg");
+
+
+function setNav(){for(const b of document.querySelectorAll(".tab"))b.setAttribute("aria-current",b.dataset.v===view)}
+function progress(){
+  const done=ST.a.i+(ST.a.pick!==null?1:0)+ST.b.i+(ST.b.pick!==null?1:0);
+  pg.style.width=Math.min(100,done/(A.length+B.length)*100)+"%";
+}
+
+function renderA(){
+  const s=ST.a;
+  if(s.i>=A.length){return endPart("a")}
+  const q=A[s.i],answered=s.pick!==null;
+  play.innerHTML=`<div class="card">
+   <span class="count">Teil 1 · Karte ${s.i+1} von ${A.length}</span>
+   <p class="big">${q.t}</p>
+   <p class="sub">Wohin gehört diese Einrichtung?</p>
+   <div class="opts">${CAT.map((c,k)=>`<button class="opt ${answered&&k===q.a?"right":""} ${answered&&k===s.pick&&k!==q.a?"wrong":""}" data-k="${k}" ${answered?"disabled":""}>${c[0]}<small>${c[1]}</small></button>`).join("")}</div>
+   ${answered?fb(s.pick===q.a,CAT[q.a][0],q.e):""}
+   ${answered?`<button class="go" id="next">Weiter</button>`:""}
+   <span class="score">Richtig bisher: ${s.ok}</span></div>`;
+}
+function renderB(){
+  const s=ST.b;
+  if(s.i>=B.length){return endPart("b")}
+  const q=B[s.i],answered=s.pick!==null,L=["Nein","Ja"];
+  play.innerHTML=`<div class="card">
+   <span class="count">Teil 2 · Fall ${s.i+1} von ${B.length}</span>
+   <p class="big">${q.t}</p>
+   <div class="opts two">${L.map((l,k)=>`<button class="opt ${answered&&k===q.a?"right":""} ${answered&&k===s.pick&&k!==q.a?"wrong":""}" data-k="${k}" ${answered?"disabled":""}>${l}</button>`).join("")}</div>
+   ${answered?fb(s.pick===q.a,"Antwort: "+L[q.a],q.e,q.p):""}
+   ${answered?`<button class="go" id="next">Weiter</button>`:""}
+   <span class="score">Richtig bisher: ${s.ok}</span></div>`;
+}
+function fb(ok,head,text,tag){
+  return `<div class="fb ${ok?"ok":"no"}"><b class="v">${ok?"Richtig.":"Nicht ganz."} ${head}</b>${tag?`<span class="tag">Grundprinzip: ${tag}</span>`:""}<p>${text}</p></div>`;
+}
+function endPart(p){
+  const s=ST[p],n=p==="a"?A.length:B.length;
+  play.innerHTML=`<div class="card"><h2>${p==="a"?"Teil 1":"Teil 2"} geschafft</h2>
+   <p>Sie haben ${s.ok} von ${n} richtig.</p>
+   <button class="go" id="jump">${p==="a"?"Weiter mit Teil 2":"Zum Überblick"}</button>
+   <button class="tab" id="again" style="justify-self:start">Diesen Teil neu starten</button></div>`;
+}
+function renderC(){
+  const cols=CAT.map((c,k)=>`<div class="col ${k===5?"none":""}"><h3>${c[0]}<small>${c[1]}</small></h3>${A.filter(q=>q.a===k).map(q=>`<span class="chip">${q.t}</span>`).join("")}</div>`).join("");
+  const pr=[
+   ["Förderung für alle","Jugendhilfe fördert alle jungen Menschen zu selbstbestimmten, eigenverantwortlichen und gemeinschaftsfähigen Persönlichkeiten, nicht nur in Krisen."],
+   ["Vorrang der Eltern","Erziehung ist zuerst Recht und Pflicht der Eltern (Art. 6 Abs. 2 GG)."],
+   ["Leistungen sind Angebote","Familien entscheiden selbst, ob sie eine Leistung annehmen."],
+   ["Wächteramt des Staates","Ist das Kindeswohl gefährdet, greift das Jugendamt ein, auch gegen den Willen der Eltern."],
+   ["Beteiligung junger Menschen","Kinder und Jugendliche werden an Entscheidungen beteiligt und können sich selbst beraten lassen."],
+   ["So mild wie möglich","Hilfe in der Familie geht vor, die Trennung von der Familie ist der letzte Schritt."]
+  ].map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join("");
+  play.innerHTML=`<div class="card"><h2>Grundprinzipien der Kinder- und Jugendhilfe</h2><ol class="pr">${pr}</ol></div>
+   <div class="card"><h2>Für wen?</h2><div class="ages">
+    <div><b>Kind</b>unter 14 Jahre</div><div><b>Jugendlicher</b>14 bis unter 18</div>
+    <div><b>Junger Volljähriger</b>18 bis unter 27</div><div><b>Junger Mensch</b>alle unter 27</div></div></div>
+   <div class="card"><h2>Leistungen und andere Aufgaben</h2><div class="grid">${cols}</div></div>`;
+}
+function render(){setNav();progress();({a:renderA,b:renderB,c:renderC})[view]();window.scrollTo({top:0})}
+
+play.addEventListener("click",e=>{
+  const o=e.target.closest(".opt");
+  if(o&&!o.disabled&&(view==="a"||view==="b")){
+    const s=ST[view],q=(view==="a"?A:B)[s.i],k=+o.dataset.k;s.pick=k;if(k===q.a)s.ok++;
+    setNav();progress();({a:renderA,b:renderB})[view]();
+    document.getElementById("next")?.focus({preventScroll:true});return;
+  }
+  if(e.target.id==="next"){const s=ST[view];s.i++;s.pick=null;render();return}
+  if(e.target.id==="jump"){view=view==="a"?"b":"c";render();return}
+  if(e.target.id==="again"){ST[view]={i:0,pick:null,ok:0};render();return}
+});
+document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){view=b.dataset.v;render()}});
+render();
+}
+</script>
+</body>
+</html>

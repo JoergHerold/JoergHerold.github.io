@@ -55,9 +55,8 @@ p{margin:0}
 .col.none{border-style:dashed}
 .chip{font-size:14px;padding:5px 9px;border-radius:7px;background:var(--acc-soft)}
 .col.none .chip{background:var(--bg)}
-.pr{display:grid;gap:12px;counter-reset:p;padding:0;margin:0;list-style:none}
-.pr li{display:grid;grid-template-columns:36px 1fr;gap:4px 10px;align-items:start}
-.pr li::before{counter-increment:p;content:counter(p);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--card);display:grid;place-items:center;font-weight:700}
+.pr{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.pr li{display:grid;gap:2px;padding-left:14px;border-left:4px solid var(--acc)}
 .pr b{font-size:18px}.pr span{color:var(--muted);font-size:15px}
 .ages{display:flex;flex-wrap:wrap;gap:8px}.ages div{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
 .ages b{display:block;font-size:20px;font-family:"Libre Caslon Text",Georgia,serif}
@@ -89,7 +88,7 @@ const A=[
  {t:"Jugendzentrum mit offenem Treff",a:0,e:"Freizeitangebote für alle Jugendlichen sind Jugendarbeit. Niemand muss dafür ein Problem haben."},
  {t:"Streetworker am Bahnhof",a:0,e:"Streetwork hilft benachteiligten Jugendlichen, sich zu integrieren. Das ist Jugendsozialarbeit, ebenso die Schulsozialarbeit."},
  {t:"Elternkurs „Starke Eltern, starke Kinder“",a:1,e:"Kurse und Beratung für alle Eltern stärken die Erziehung in der Familie. Sie sind vorbeugend und niedrigschwellig."},
- {t:"Mutter-Kind-Haus für eine junge Alleinerziehende",a:1,e:"Gemeinsame Wohnformen für Mütter oder Väter mit kleinen Kindern gehören zur Förderung der Erziehung in der Familie."},
+ {t:"Beratungsstelle für Eltern in Trennung und Scheidung",a:1,e:"Beratung bei Trennung und Scheidung unterstützt Eltern, damit die Kinder gut durch diese Zeit kommen. Sie gehört zur Förderung der Erziehung in der Familie."},
  {t:"Erziehungsberatungsstelle",a:3,e:"Wenn es in einer Familie konkrete Erziehungsprobleme gibt, helfen Hilfen zur Erziehung. Die Erziehungsberatung ist die bekannteste davon."},
  {t:"Wohngruppe in einem Kinderheim",a:3,e:"Kann ein Kind nicht zu Hause leben, ist die Heimerziehung eine Hilfe zur Erziehung. Sie kommt erst, wenn mildere Hilfen nicht reichen."},
  {t:"Kinder- und Jugendnotdienst, der Kinder sofort aufnimmt",a:4,e:"Die Inobhutnahme ist kein Angebot, sondern eine Schutzaufgabe des Jugendamts. Sie gehört zu den anderen Aufgaben."},
@@ -170,7 +169,7 @@ function renderC(){
    ["Beteiligung junger Menschen","Kinder und Jugendliche werden an Entscheidungen beteiligt und können sich selbst beraten lassen."],
    ["So mild wie möglich","Hilfe in der Familie geht vor, die Trennung von der Familie ist der letzte Schritt."]
   ].map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join("");
-  play.innerHTML=`<div class="card"><h2>Grundprinzipien der Kinder- und Jugendhilfe</h2><ol class="pr">${pr}</ol></div>
+  play.innerHTML=`<div class="card"><h2>Grundprinzipien der Kinder- und Jugendhilfe</h2><ul class="pr">${pr}</ul></div>
    <div class="card"><h2>Für wen?</h2><div class="ages">
     <div><b>Kind</b>unter 14 Jahre</div><div><b>Jugendlicher</b>14 bis unter 18</div>
     <div><b>Junger Volljähriger</b>18 bis unter 27</div><div><b>Junger Mensch</b>alle unter 27</div></div></div>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jugendamt: Klischee und Wirklichkeit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE: ruhig, sachlich, Beamer im Klassenzimmer
+   IDEA: eine Folie, die Schritt für Schritt aufgedeckt wird
+   PICTURE: großer Balken, der zeigt, wohin das Geld der Jugendhilfe fließt
+   COLOUR and TYPE: Weiß, Tinte, Petrol als Akzent wie im Schüler-Tool. Caslon für Fragen, Inter für Zahlen
+   LAYOUT: eine Spalte, große Schrift, Weiter-Knopf unten rechts, Pfeiltasten */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101416);--ink:light-dark(#16181b,#e9ecee);--muted:light-dark(#5d646b,#9aa3aa);
+ --line:light-dark(#d6d8da,#2f373c);--acc:light-dark(#0b5d63,#5fb7bd);--soft:light-dark(#e3f0f0,#183235);--grey:light-dark(#d9d9d9,#3a4247)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px) 90px;display:grid;gap:20px}
+h1,.q{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.2vw,44px)}.q{font-size:clamp(22px,3vw,32px)}
+.kick{font-size:15px;color:var(--muted);font-weight:600}
+.step{display:grid;gap:18px;animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.opt{border:2px solid var(--line);border-radius:12px;padding:16px 18px;font-size:22px;font-weight:600}
+.opt b{display:inline-block;width:1.6em;color:var(--acc)}
+.opt.win{border-color:var(--acc);background:var(--soft)}
+.bar{display:flex;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.bar div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px;font-size:18px}
+.legend span{display:flex;gap:10px;align-items:baseline}.legend i{width:16px;height:16px;border-radius:3px;flex:none;transform:translateY(2px)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.num{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:4px}
+.num strong{font-size:clamp(36px,5vw,56px);line-height:1;font-variant-numeric:tabular-nums}
+.num.hl{border:2px solid var(--acc);background:var(--soft)}
+.src{font-size:14px;color:var(--muted)}
+.lead{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.lead img{width:220px;height:220px;image-rendering:pixelated;background:#fff;padding:8px;border-radius:8px}
+.nav{position:fixed;right:max(4vw,16px);bottom:20px;display:flex;gap:10px}
+.nav button{font:inherit;font-size:18px;font-weight:700;border:0;border-radius:10px;padding:12px 22px;cursor:pointer;min-height:48px}
+#next{background:var(--ink);color:var(--bg)}#back{background:var(--grey);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:700px){.lead{grid-template-columns:1fr}.lead img{width:180px;height:180px}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <span class="kick">Kinder- und Jugendhilfe · Einstieg</span>
+  <h1>Jugendamt: Was fällt Ihnen ein?</h1>
+
+  <section class="step" data-s="1" hidden>
+    <p class="q">Wofür gibt die Kinder- und Jugendhilfe in Deutschland das meiste Geld aus?</p>
+    <div class="opts">
+      <div class="opt" id="oA"><b>A</b>Heime und Pflegefamilien</div>
+      <div class="opt" id="oB"><b>B</b>Kitas und Tagespflege</div>
+      <div class="opt" id="oC"><b>C</b>Kinder in Obhut nehmen</div>
+    </div>
+  </section>
+
+  <section class="step" data-s="2" hidden>
+    <p class="q">Zwei von drei Euro fließen in die Kindertagesbetreuung.</p>
+    <div class="bar" aria-label="Ausgaben 2024 nach Bereichen">
+      <div style="width:66.6%;background:var(--acc);color:#fff">Kita und Tagespflege 66,6 %</div>
+      <div style="width:24.9%;background:var(--grey)">24,9 %</div>
+      <div style="width:3.2%;background:var(--line)"></div>
+      <div style="width:5.3%;background:var(--bg)"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--acc)"></i>Kita und Tagespflege: 52,4 Mrd. €</span>
+      <span><i style="background:var(--grey)"></i>Hilfen zur Erziehung (inkl. Heime, Pflegefamilien): 19,6 Mrd. €</span>
+      <span><i style="background:var(--line)"></i>Jugendarbeit: 2,5 Mrd. €</span>
+      <span><i style="background:var(--bg);border:1px solid var(--line)"></i>übrige Bereiche</span>
+    </div>
+    <p class="src">Ausgaben 2024 insgesamt 78,8 Mrd. € (brutto). Quelle: Statistisches Bundesamt, Stand 2026</p>
+  </section>
+
+  <section class="step" data-s="3" hidden>
+    <div class="big">
+      <div class="num hl"><strong>3,98 Mio.</strong>Kinder in Kita oder Tagespflege<span class="src">1. März 2026</span></div>
+      <div class="num"><strong>221 500</strong>junge Menschen in Heimen oder Pflegefamilien<span class="src">2024</span></div>
+      <div class="num"><strong>56 900</strong>Inobhutnahmen durch das Jugendamt<span class="src">2025</span></div>
+    </div>
+    <p class="src">Quellen: Statistisches Bundesamt, Pressemitteilungen Nr. 098 vom 23.03.2026 und Nr. 265 vom 27.07.2026, epd vom 29.09.2026</p>
+  </section>
+
+  <section class="step" data-s="4" hidden>
+    <p class="q">Wer von Ihnen im Praktikum in einer Kita war, hat schon in der Kinder- und Jugendhilfe gearbeitet.</p>
+  </section>
+
+  <section class="step" data-s="5" hidden>
+    <div class="lead">
+      <p class="q">Was gehört alles zur Kinder- und Jugendhilfe? Und wann darf das Jugendamt eingreifen?</p>
+      <img alt="QR-Code zum Schüler-Tool" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjNhNTBhMWY5LTcxNjItNGNjOC1iYzZiLWNiY2Y1NDljZWRiYgAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNorUmNsph0OKqAiBmWvHfWXAAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6NTZlY2ExY2ItYmQyNC00ZWI0LWIyZDUtZTMwNzEwNTM2ZjI3bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaBZ5K84xjIl1hA7pyJddGZgAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIJMGfbw/Anb4BX5c/LSUo9sgb0umay640RwhdZbC7EbVpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2hf+vbdM86X0ivBLuiyxvxkAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggJD3k5tETBLWKdWnKc20xVL8fdBVyWVAHZ/sgJBtuPlNkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTozYTUwYTFmOS03MTYyLTRjYzgtYmM2Yi1jYmNmNTQ5Y2VkYmIvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDoyZGQ1YzBkYy1hYzA2LTRmNzItOTA0MS0zZjFmMjA0ZmIzMjlyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggkwZ9vD8CdvgFflz8tJSj2yBvS6ZrLrjRHCF1lsLsRtWiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIJNXR9yTNMZQ5SXG50n8Q01KMydJ83p19IUxNY31xa2yomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIHOZCR7AahmIUzdTd2ivDnytUXK2DUPVh+oCFZBLA+nzdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEAIQMkV0zcxLXuRgybROnyNJPLHE7nV9Wur2PkbdBZ7Lch4K3v614sE14b1wQeByMzsAQdR2fVK8lVRa0VLlCTxzuGCagAAAxFJREFUeJztnE2K6zoQRk89C3qoQC8gS5F3Fu7O7KVkAQ3WMCDzvYGkJA33dl5z03k2VA2Cjc/gA1Gl+pFi4js2//MtHJx33vkf5bM1G/sTsJqZBZgP0L+H1+hx/sn8IEkSMIikAuS3+mRjDpAkScur9Dj/bL45Zyzo12EQ8/FimnLoVDaz8YV6nP8RPof6Y6fzmyAWSMv/qMf5v+bD/Uu8GEmr1aUlHxD5tXqc/wleUgEYVOMzAPNRshGAKGl6oR7nn8UHYLX2kt+LpXMo908AcwWGF+hx/rl8gHhtcWSoSRZcapDWfCzct0C2pt/5h3wOmB1WMzterL6ONXVujm0jqzF7/btDPkC8mOYxIHJAUHfi0qMyMB8+sNfocf65PK21EdtWS5JEWqA1NPoHaRmkaWv6nX/IZ7O6eFpAvw6rAYNsZGg9LWKpncpN6nf+K5NUaMVPlDRF9XZl7J480fzc/Xe3/NAq3HQ2g2x1v9Xk/rtrvvtvVKuC0nXScD94cP/dKU/fepv/tli8DDU0tx9JdYjk67szvtVHxIKl5b1A/Ah2F5AByO89vd6afucfWHPdmlqV5rrE0gMy0Mslr4/2x9/nz+m6tHWlVSDVr4Nadr01/c4/sDv/1W2b/ZRakW4uvjX9zj8wXe2WOrd0OpZ2NGe6PW1Nv/NfW6jJ0zwO5dNJ2TVADmg+LFhakNUka2v6nX9gd2GYGqQLt/5zC9xLL4fdf3fIr9ZK32x9DMgg5sMgO53NbOw51zb1O/9nC5Dfq/9a0hoMhmLz8WJK14A92+D17z75u/yqDgSvRVKrlOiDJc+fd8rf7i/UIcNqpPNbP1AH2EhvV25Rv/NfWABa8K0To3mkHeJI53Z4VuQ6E/b8eXc8t+S49qpaJXxNqKoNak2Orel3/ht8DjAfVtPEIDudWyatKV7sd/xP63H+r/lP9xcYCmlBliYQCCMuGLHH7M3pd/6/8O3+QiwwmxlzvS4aqKezpvymdjtpm/qd/4pf+63fbGan5fotXkxTLNhpARu9v7FD3vz/GZx3frf8vzg3GCBLX/5yAAAAAElFTkSuQmCC">
+    </div>
+    <p class="src">joergherold.github.io/swr13/jugendhilfe.html</p>
+  </section>
+</main>
+<div class="nav"><button id="back">Zurück</button><button id="next">Weiter</button></div>
+<script>
+{
+const steps=[...document.querySelectorAll('.step')];let n=0;
+function show(){steps.forEach(s=>{const k=+s.dataset.s;s.hidden=!(k===n||(n===2&&k===1))});
+  document.getElementById('oB').classList.toggle('win',n>=2);
+  document.getElementById('next').hidden=n>=steps.length;document.getElementById('back').hidden=n===0;
+  const last=steps.filter(s=>!s.hidden).pop();window.scrollTo({top:0})}
+function go(d){n=Math.max(0,Math.min(steps.length,n+d));show()}
+document.getElementById('next').addEventListener('click',()=>go(1));
+document.getElementById('back').addEventListener('click',()=>go(-1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1)});
+show();
+}
+</script>
+</body>
+</html>

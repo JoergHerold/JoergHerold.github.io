@@ -101,8 +101,7 @@ const RF=[
  {q:'Die Selbstkosten sind bereits der Angebotspreis für den Kunden.',a:false,e:'Auf die Selbstkosten kommen noch Gewinn, Kundenskonto und Kundenrabatt.'},
  {q:'Die Materialkosten bestehen aus Fertigungsmaterial und Fertigungslöhnen.',a:false,e:'Materialkosten = Fertigungsmaterial + Materialgemeinkosten. Die Fertigungslöhne gehören zu den Fertigungskosten.'},
  {q:'Die Gemeinkostenzuschlagssätze werden im Betriebsabrechnungsbogen (BAB) ermittelt.',a:true,e:'Im BAB werden die Gemeinkosten auf die Kostenstellen verteilt und die Zuschlagssätze berechnet.'},
- {q:'Container-Element: Fertigungsmaterial 90,00 € und MGK-Satz 17,10 %. Die Materialgemeinkosten betragen 15,39 €.',a:true,e:'90,00 € · 17,10 % = 15,39 €. Materialkosten also 105,39 €.'},
- {q:'Container-Element: Die Selbstkosten betragen 201,99 €.',a:false,e:'201,99 € sind die Herstellkosten. Mit VwGK 12,93 € und VtGK 9,70 € ergeben sich Selbstkosten von 224,62 €.'}];
+ {q:'Container-Element: Fertigungsmaterial 90,00 € und MGK-Satz 17,10 %. Die Materialgemeinkosten betragen 15,39 €.',a:true,e:'90,00 € · 17,10 % = 15,39 €. Materialkosten also 105,39 €.'}];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=document.getElementById('app'),bar=document.getElementById('bar');

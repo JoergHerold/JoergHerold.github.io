@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz Kalkulationsschema</title>
+<meta name="claude:search" content="Ein handytaugliches Selbsttest-Quiz zum Kalkulationsschema der Zuschlagskalkulation. Man bringt die Zeilen von Fertigungsmaterial bis Selbstkosten per Antippen in die richtige Reihenfolge, ordnet Zuschlagsgrundlagen zu und beantwortet Richtig/Falsch-Fragen zu Zuschlagsgrundlagen und Rechenschritten. Gestaltet wie ein Liniennetzplan mit Stationen, am Ende erscheint eine Punkteauswertung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, schnell – ein Selbsttest in 5–10 Minuten am Handy
+   IDEA: ein Liniennetzplan – das Kalkulationsschema ist eine Linie, jede Zeile eine Station
+   PICTURE: die senkrechte Linie mit 10 Stationen, die sich beim Sortieren füllt
+   COLOUR and TYPE: Weiß, Tinte, Linienblau #0a5cff, Bernstein #ffb400 Akzent, Grün/Rot nur für richtig/falsch; Figtree 800/400
+   LAYOUT: eine Spalte max. 560px, Kopfband in Blau, Fortschritt oben, große Tippflächen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0b0b10,#eef1f6);--mut:light-dark(#5a6070,#9aa3b5);--card:light-dark(#f3f5f9,#171b23);--line:light-dark(#d9dee8,#2a3140);--blue:#0a5cff;--amber:#ffb400;--ok:#00a05a;--bad:#e6261f;--okbg:light-dark(#e3f6ec,#0f2a1d);--badbg:light-dark(#fde8e7,#331514)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;padding:18px max(5vw,16px) 16px}
+header .in,main{max-width:560px;margin:0 auto}
+header small{opacity:.85;font-size:14px}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.05;margin:4px 0 0;font-weight:800;text-wrap:balance}
+h2{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .3s}
+main{padding:20px max(5vw,16px) 48px}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:15px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:10px 16px;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.go{background:var(--blue);color:#fff;font-weight:800;width:100%;margin-top:14px;font-size:17px}
+.go:disabled{opacity:.4;cursor:default}
+input{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+label{font-weight:600;display:block;margin:14px 0 6px}
+/* Linie */
+.metro{position:relative;margin:14px 0 6px;padding-left:44px}
+.metro::before{content:"";position:absolute;left:17px;top:22px;bottom:22px;width:8px;border-radius:4px;background:var(--blue)}
+.st{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;margin:6px 0;padding:6px 12px;border:2px dashed var(--line);border-radius:12px;width:100%;text-align:left;background:transparent}
+.st::before{content:"";position:absolute;left:-36px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--bg);border:5px solid var(--blue)}
+.st.full{border-style:solid;border-color:var(--blue);background:var(--card)}
+.st.sum::before{background:var(--amber);border-color:var(--ink)}
+.st .n{font-weight:800;color:var(--mut);width:1.6em;flex:none}
+.st .sg{font-weight:800;width:1em;flex:none;color:var(--blue)}
+.st.ok{border-color:var(--ok);background:var(--okbg)}.st.bad{border-color:var(--bad);background:var(--badbg)}
+.st .fix{margin-left:auto;font-size:13px;color:var(--bad);font-weight:600;text-align:right}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--card);border:2px solid var(--line);font-weight:600;font-size:15px;min-height:44px;padding:8px 12px}
+.chip:active{transform:scale(.97)}
+/* Zuordnen */
+.q{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.q b{display:block;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.opt{background:var(--bg);border:2px solid var(--line);font-weight:600;font-size:15px}
+.opt.sel{border-color:var(--blue);background:var(--blue);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--ok);color:#fff}.opt.bad{border-color:var(--bad);background:var(--bad);color:#fff}
+.opt.should{border-color:var(--ok);border-style:dashed}
+/* Richtig/Falsch */
+.stmt{font-size:19px;font-weight:600;line-height:1.35;background:var(--card);border-left:8px solid var(--blue);border-radius:12px;padding:18px 16px;margin:10px 0 14px}
+.rf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rf button{font-weight:800;font-size:18px;min-height:56px;border:2px solid var(--line);background:var(--bg)}
+.fb{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.fb.ok{background:var(--okbg);border-left:6px solid var(--ok)}.fb.bad{background:var(--badbg);border-left:6px solid var(--bad)}
+.fb strong{display:block;font-size:16px}
+/* Ergebnis */
+.score{display:flex;align-items:baseline;gap:10px;margin:8px 0 4px}
+.score b{font-size:clamp(48px,16vw,72px);line-height:1;font-weight:800;color:var(--blue)}
+.meter{height:14px;background:var(--card);border-radius:7px;overflow:hidden;margin:8px 0 16px}
+.meter i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 16px}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.wrong li{margin-bottom:8px;font-size:15px}
+.again{background:var(--card);width:100%;margin-top:8px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in"><small>KSK · Lernfeld 10 · Kurzabfrage</small><h1>Kalkulationsschema</h1><div class="bar"><i id="bar"></i></div></div></header>
+<main id="app"><p>Quiz wird geladen …</p></main>
+<script>
+{
+const ROWS=[
+ {k:'FM',t:'Fertigungsmaterial',s:''},
+ {k:'MGK',t:'Materialgemeinkosten',s:'+'},
+ {k:'MK',t:'Materialkosten',s:'=',sum:1},
+ {k:'FL',t:'Fertigungslöhne',s:''},
+ {k:'FGK',t:'Fertigungsgemeinkosten',s:'+'},
+ {k:'FK',t:'Fertigungskosten',s:'=',sum:1},
+ {k:'HK',t:'Herstellkosten',s:'',sum:1},
+ {k:'VwGK',t:'Verwaltungsgemeinkosten',s:'+'},
+ {k:'VtGK',t:'Vertriebsgemeinkosten',s:'+'},
+ {k:'SK',t:'Selbstkosten',s:'=',sum:1}];
+const BASIS=[
+ {q:'Materialgemeinkosten (MGK)',a:'FM'},
+ {q:'Fertigungsgemeinkosten (FGK)',a:'FL'},
+ {q:'Verwaltungsgemeinkosten (VwGK)',a:'HK'},
+ {q:'Vertriebsgemeinkosten (VtGK)',a:'HK'}];
+const BOPTS=[['FM','Fertigungsmaterial'],['FL','Fertigungslöhne'],['MK','Materialkosten'],['HK','Herstellkosten']];
+const RF=[
+ {q:'Die Herstellkosten setzen sich aus den Materialkosten und den Fertigungskosten zusammen.',a:true,e:'Materialkosten + Fertigungskosten = Herstellkosten.'},
+ {q:'Verwaltungs- und Vertriebsgemeinkosten werden auf die Herstellkosten bezogen.',a:true,e:'Verwaltung und Vertrieb arbeiten für das ganze Produkt, deshalb sind die Herstellkosten die Grundlage.'},
+ {q:'Die Selbstkosten sind bereits der Angebotspreis für den Kunden.',a:false,e:'Auf die Selbstkosten kommen noch Gewinn, Kundenskonto und Kundenrabatt.'},
+ {q:'Fertigungsmaterial und Fertigungslöhne sind Einzelkosten, die dem Produkt direkt zugerechnet werden.',a:true,e:'FM und FL sind die Einzelkosten. Auf sie werden die Gemeinkosten als Zuschlag gerechnet.'},
+ {q:'Die Materialkosten bestehen aus Fertigungsmaterial und Fertigungslöhnen.',a:false,e:'Materialkosten = Fertigungsmaterial + Materialgemeinkosten. Die Fertigungslöhne gehören zu den Fertigungskosten.'},
+ {q:'Die Gemeinkostenzuschlagssätze werden im Betriebsabrechnungsbogen (BAB) ermittelt.',a:true,e:'Im BAB werden die Gemeinkosten auf die Kostenstellen verteilt und die Zuschlagssätze berechnet.'},
+ {q:'Container-Element: Fertigungsmaterial 90,00 € und MGK-Satz 17,10 %. Die Materialgemeinkosten betragen 15,39 €.',a:true,e:'90,00 € · 17,10 % = 15,39 €. Materialkosten also 105,39 €.'},
+ {q:'Container-Element: Die Selbstkosten betragen 201,99 €.',a:false,e:'201,99 € sind die Herstellkosten. Mit VwGK 12,93 € und VtGK 9,70 € ergeben sich Selbstkosten von 224,62 €.'}];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app'),bar=document.getElementById('bar');
+let S;
+const TOTAL=ROWS.length+BASIS.length+RF.length;
+const prog=()=>{const d=(S.p1done?ROWS.length:S.slots.filter(Boolean).length)+(S.p2done?BASIS.length:0)+S.rfi;bar.style.width=(S.step==='end'?100:Math.round(d/TOTAL*100))+'%'};
+function reset(){S={name:S?S.name:'',step:'start',slots:Array(ROWS.length).fill(null),pool:shuf(ROWS.map((r,i)=>i)),p1done:0,p1pts:0,bsel:{},p2done:0,p2pts:0,rf:shuf(RF),rfi:0,rfans:[],rfshown:0};render()}
+
+function render(){prog();window.scrollTo(0,0);app.innerHTML=V[S.step]();}
+const V={
+ start:()=>`<h2>Kurzabfrage in drei Teilen</h2>
+  <p>Zeigen Sie, dass Sie das Kalkulationsschema sicher beherrschen. Dauer: etwa 5 bis 10 Minuten.</p>
+  <div class="metro" aria-hidden="true">${[1,2,3].map((n,i)=>`<div class="st full"><span class="n">${n}</span><span>${['Schema sortieren','Zuschlagsgrundlagen zuordnen','Richtig oder falsch?'][i]}</span><span class="fix" style="color:var(--mut)">${[ROWS.length,BASIS.length,RF.length][i]} P.</span></div>`).join('')}</div>
+  <label for="nm">Ihr Name (optional)</label><input id="nm" autocomplete="off" value="${esc(S.name)}" placeholder="z. B. Lena M.">
+  <button class="go" data-a="begin">Los geht's</button>`,
+ p1:()=>{const full=S.slots.every(v=>v!==null);
+  return `<h2>Teil 1: Schema sortieren</h2>
+  <p class="mut">${S.p1done?'So sieht das richtige Schema aus:':'Tippen Sie die Zeilen in der richtigen Reihenfolge an. Antippen einer Station nimmt die Zeile wieder heraus.'}</p>
+  <div class="metro">${S.slots.map((v,i)=>{
+    if(S.p1done){const ok=v===i,r=ROWS[i];return `<div class="st full ${ok?'ok':'bad'}${r.sum?' sum':''}"><span class="sg">${r.s}</span><span><b>${r.t}</b> (${r.k})</span>${ok?'':`<span class="fix">Sie: ${esc(ROWS[v].k)}</span>`}</div>`}
+    return v===null?`<div class="st"><span class="n">${i+1}</span><span class="mut">…</span></div>`:`<button class="st full" data-a="out" data-i="${i}"><span class="n">${i+1}</span><span><b>${ROWS[v].t}</b></span></button>`}).join('')}</div>
+  ${S.p1done?`<div class="fb ${S.p1pts===ROWS.length?'ok':'bad'}"><strong>${S.p1pts} von ${ROWS.length} Zeilen richtig</strong>Merke: Material und Fertigung zuerst, dann Herstellkosten, dann Verwaltung und Vertrieb.</div><button class="go" data-a="to2">Weiter zu Teil 2</button>`
+  :`<div class="pool">${S.pool.map(i=>`<button class="chip" data-a="in" data-i="${i}">${ROWS[i].t}</button>`).join('')}</div>
+  <button class="go" data-a="check1" ${full?'':'disabled'}>Reihenfolge prüfen</button>`}`},
+ p2:()=>`<h2>Teil 2: Zuschlagsgrundlagen</h2>
+  <p class="mut">Worauf wird der Zuschlagssatz jeweils berechnet?</p>
+  ${BASIS.map((b,i)=>`<div class="q"><b>${b.q}</b><div class="opts">${BOPTS.map(([k,t])=>{let c='';const s=S.bsel[i];
+    if(S.p2done){if(k===s)c=k===b.a?'ok':'bad';else if(k===b.a)c='should'}else if(k===s)c='sel';
+    return `<button class="opt ${c}" data-a="pick" data-i="${i}" data-k="${k}" ${S.p2done?'disabled':''}>${t}</button>`}).join('')}</div></div>`).join('')}
+  ${S.p2done?`<div class="fb ${S.p2pts===BASIS.length?'ok':'bad'}"><strong>${S.p2pts} von ${BASIS.length} richtig</strong>MGK auf FM, FGK auf FL, VwGK und VtGK auf die Herstellkosten.</div><button class="go" data-a="to3">Weiter zu Teil 3</button>`
+  :`<button class="go" data-a="check2" ${Object.keys(S.bsel).length===BASIS.length?'':'disabled'}>Antworten prüfen</button>`}`,
+ p3:()=>{const r=S.rf[S.rfi],ans=S.rfans[S.rfi];
+  const cls=v=>ans===undefined?'':(v===r.a?'opt ok':(v===ans?'opt bad':''));
+  return `<h2>Teil 3: Richtig oder falsch?</h2><p class="mut">Aussage ${S.rfi+1} von ${S.rf.length}</p>
+  <div class="stmt">${r.q}</div>
+  <div class="rf"><button class="${cls(true)}" data-a="rf" data-v="1" ${ans!==undefined?'disabled':''}>Richtig</button><button class="${cls(false)}" data-a="rf" data-v="0" ${ans!==undefined?'disabled':''}>Falsch</button></div>
+  ${ans===undefined?'':`<div class="fb ${ans===r.a?'ok':'bad'}"><strong>${ans===r.a?'Stimmt!':'Leider nicht.'} Die Aussage ist ${r.a?'richtig':'falsch'}.</strong>${r.e}</div>
+  <button class="go" data-a="next">${S.rfi+1<S.rf.length?'Nächste Aussage':'Zum Ergebnis'}</button>`}`},
+ end:()=>{const p3=S.rfans.filter((a,i)=>a===S.rf[i].a).length,sum=S.p1pts+S.p2pts+p3,pc=Math.round(sum/TOTAL*100);
+  const msg=pc>=90?'Ausgezeichnet, Sie beherrschen das Kalkulationsschema sicher!':pc>=70?'Gut gemacht! Schauen Sie sich die Fehler unten noch einmal an.':pc>=50?'Solide Grundlage, aber wiederholen Sie das Schema noch einmal.':'Hier lohnt sich eine Wiederholung mit der Kurzwiederholung zum Kalkulationsschema.';
+  const wr=S.rf.map((r,i)=>S.rfans[i]===r.a?'':`<li>${r.q} <b>(${r.a?'richtig':'falsch'})</b></li>`).join('');
+  const now=new Date();
+  return `<h2>Ihr Ergebnis${S.name?', '+esc(S.name):''}</h2>
+  <div class="score"><b>${sum}</b><span>von ${TOTAL} Punkten · ${pc} %</span></div>
+  <div class="meter"><i style="width:${pc}%"></i></div>
+  <p>${msg}</p>
+  <table><tr><td>Teil 1: Schema sortieren</td><td>${S.p1pts} / ${ROWS.length}</td></tr><tr><td>Teil 2: Zuschlagsgrundlagen</td><td>${S.p2pts} / ${BASIS.length}</td></tr><tr><td>Teil 3: Richtig oder falsch</td><td>${p3} / ${RF.length}</td></tr></table>
+  ${wr?`<p><b>Diese Aussagen sollten Sie wiederholen:</b></p><ul class="wrong">${wr}</ul>`:''}
+  <p class="mut">Erstellt am ${now.toLocaleDateString('de-DE')} um ${now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr</p>
+  <button class="again" data-a="again">Noch einmal versuchen</button>`}
+};
+app.addEventListener('input',e=>{if(e.target.id==='nm')S.name=e.target.value.slice(0,40)});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
+ if(a==='begin'){S.step='p1'}
+ else if(a==='in'){const f=S.slots.indexOf(null);if(f<0)return;S.slots[f]=i;S.pool=S.pool.filter(x=>x!==i)}
+ else if(a==='out'){S.pool.push(S.slots[i]);S.slots[i]=null}
+ else if(a==='check1'){S.p1done=1;S.p1pts=S.slots.filter((v,k)=>v===k).length}
+ else if(a==='to2'){S.step='p2'}
+ else if(a==='pick'){S.bsel[i]=b.dataset.k;const y=window.scrollY;app.innerHTML=V.p2();window.scrollTo(0,y);prog();return}
+ else if(a==='check2'){S.p2done=1;S.p2pts=BASIS.filter((q,k)=>S.bsel[k]===q.a).length}
+ else if(a==='to3'){S.step='p3'}
+ else if(a==='rf'){S.rfans[S.rfi]=b.dataset.v==='1';const y=window.scrollY;app.innerHTML=V.p3();window.scrollTo(0,y);return}
+ else if(a==='next'){S.rfi++;if(S.rfi>=S.rf.length)S.step='end'}
+ else if(a==='again'){reset();return}
+ if(a==='in'||a==='out'){const y=window.scrollY;app.innerHTML=V.p1();window.scrollTo(0,y);prog();return}
+ render()});
+reset();
+}
+</script>
+</body>
+</html>

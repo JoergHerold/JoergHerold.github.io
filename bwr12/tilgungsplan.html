@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Jörg Herold">
+<title>Tilgungsplan-Rechner – Kreditfinanzierung BwR 12</title>
+<style>
+:root{--z:#F4B183;--t:#9DC3E6;--red:#C00000;--grey:#f2f2f2;--line:#bfbfbf;--hl:#FFF2A8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:18px;color:#222;background:#fafafa}
+header{background:#1f4e79;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+header h1{font-size:24px;margin:0;font-weight:bold}
+nav button{font:inherit;font-size:18px;border:0;padding:8px 18px;border-radius:6px;margin-right:6px;cursor:pointer;background:#2e75b6;color:#fff}
+nav button.on{background:#fff;color:#1f4e79;font-weight:bold}
+main{padding:16px 20px;max-width:1500px;margin:auto}
+.card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:15px;color:#444;gap:3px}
+input[type=text],input[type=number],select{font:inherit;font-size:19px;padding:5px 8px;border:1px solid #aaa;border-radius:5px;width:160px}
+input.small{width:110px}
+.btn{font:inherit;font-size:17px;padding:7px 14px;border-radius:6px;border:1px solid #2e75b6;background:#fff;color:#1f4e79;cursor:pointer}
+.btn.pri{background:#2e75b6;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.radio{display:flex;gap:14px;flex-wrap:wrap;font-size:16px}
+.radio label{flex-direction:row;align-items:center;gap:5px;font-size:16px;color:#222}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:18px;margin:10px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{border:1px solid var(--line);padding:5px 8px}
+th{background:#ededed;font-size:15px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.c{text-align:center}
+tr.hide td.v{color:transparent}
+tr.cur td{background:var(--hl)}
+tr.done td.v{color:var(--red);font-weight:bold}
+tr.sum td{font-weight:bold;background:#fafafa}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.kpi div{background:var(--grey);border-radius:6px;padding:6px 10px;font-size:15px}
+.kpi b{display:block;font-size:20px}
+.legend{display:flex;gap:16px;font-size:15px;align-items:center}
+.sw{display:inline-block;width:16px;height:14px;border:1px solid #444;margin-right:5px;vertical-align:middle}
+.note{font-size:15px;color:#555}
+.warn{color:var(--red);font-weight:bold}
+.wirk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.wirk div{border:2px solid #ddd;border-radius:8px;padding:8px 10px;font-size:16px}
+.wirk b{display:block;font-size:15px;color:#555;margin-bottom:3px}
+.wirk .big{font-size:21px;font-weight:bold}
+input.ok{background:#E2F0D9;border-color:#548235}
+input.bad{background:#FBE5D6;border-color:var(--red)}
+.task{font-size:20px;line-height:1.45}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tilgungsplan-Rechner</h1>
+  <nav><button id="tabR" class="on">Rechner</button><button id="tabU">Üben</button></nav>
+  <span style="font-size:15px;opacity:.85">BwR 12 · Kreditfinanzierung · Zinsen und Tilgung jeweils am Jahresende</span>
+  <a href="./" style="color:#fff;font-size:15px;margin-left:auto">← BwR 12</a>
+</header>
+<main>
+<!-- ================= Rechner ================= -->
+<section id="secR">
+  <div class="card">
+    <div class="row">
+      <label>Beispiel laden
+        <select id="preset" style="width:330px">
+          <option value="as">AktivSport AG (AA 5 bis AA 8)</option>
+          <option value="wohn">AA 9 Wohnungskauf</option>
+          <option value="dia">Diagramme AA 3 (120.000 €, 6 %, 6 Jahre)</option>
+          <option value="ue">Übung Steigerwald Präzisionstechnik AG</option>
+          <option value="frei">eigene Eingabe</option>
+        </select></label>
+      <label>Darlehen (€)<input type="text" id="K"></label>
+      <label>Zinssatz (% p. a.)<input type="text" id="i" class="small"></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div>
+        <div style="font-weight:bold;margin-bottom:4px">Annuitätendarlehen</div>
+        <div class="radio">
+          <label><input type="radio" name="am" value="fix" checked> Annuität vorgegeben</label>
+          <label><input type="radio" name="am" value="tilg"> Zinssatz + Tilgung im 1. Jahr</label>
+          <label><input type="radio" name="am" value="fak"> Annuitätenfaktor (Laufzeit)</label>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <label id="lA">Annuität (€)<input type="text" id="A"></label>
+          <label id="lT" class="hidden">Tilgung im 1. Jahr (%)<input type="text" id="tp" class="small"></label>
+          <label id="lN" class="hidden">Laufzeit (Jahre)<input type="text" id="nA" class="small"></label>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:bold;margin-bottom:4px">Abzahlungsdarlehen</div>
+        <div class="row"><label>Laufzeit (Jahre)<input type="text" id="nB" class="small"></label></div>
+      </div>
+      <div>
+        <div style="font-weight:bold;margin-bottom:4px">Anzeige</div>
+        <div class="radio">
+          <label><input type="checkbox" id="showA" checked> Annuitätendarlehen</label>
+          <label><input type="checkbox" id="showB" checked> Abzahlungsdarlehen</label>
+          <label><input type="checkbox" id="showW"> Auswirkungen auf Erfolg und Bilanz</label>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button class="btn" id="stepStart">Zeile für Zeile</button>
+          <button class="btn pri" id="stepNext" disabled>nächste Zeile ▶</button>
+          <button class="btn" id="stepAll">alles zeigen</button>
+        </div>
+      </div>
+    </div>
+    <div id="msg" class="warn" style="margin-top:8px"></div>
+    <div id="auftrag" class="hidden" style="margin-top:10px;background:#FFF2CC;border:1px solid #E0C060;border-radius:8px;padding:10px 14px;font-size:18px">
+      <b>AA 9 Wohnungskauf (Partnerarbeit):</b> Familie Hümmer kauft eine Wohnung in Bamberg. Darlehen 300.000 €, Zinssatz 3,6 % p. a., vereinfacht jährliche Zahlung.<br>
+      Ändern Sie nur die <b>Tilgung im 1. Jahr</b> (1 %, dann 2 %, dann 3 %) und tragen Sie <b>Annuität, Laufzeit und Zinsen gesamt</b> in die Tabelle auf dem Arbeitsblatt ein.<br>
+      Formulieren Sie danach ein Ergebnis: Was bewirkt eine höhere Anfangstilgung?
+    </div>
+  </div>
+  <div class="grid2" id="plans"></div>
+  <div class="card" id="cmp"></div>
+</section>
+
+<!-- ================= Üben ================= -->
+<section id="secU" class="hidden">
+  <div class="card">
+    <div class="row">
+      <label>Darlehensart
+        <select id="uArt" style="width:260px">
+          <option value="mix">zufällig</option>
+          <option value="fix">Annuität vorgegeben (wie AP 2024)</option>
+          <option value="tilg">Zinssatz + Anfangstilgung (wie AP 2019)</option>
+          <option value="abz">Abzahlungsdarlehen</option>
+        </select></label>
+      <button class="btn pri" id="uNew">neue Aufgabe</button>
+      <button class="btn" id="uCheck">prüfen</button>
+      <button class="btn" id="uSol">Lösung zeigen</button>
+    </div>
+  </div>
+  <div class="card">
+    <div id="uTask" class="task"></div>
+    <h3>Tilgungsplan für die Jahre 1 und 2 (Beträge in €, auf 2 Nachkommastellen)</h3>
+    <table id="uTab"></table>
+    <p id="uRes" class="note"></p>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+// ---------- Hilfen ----------
+const $ = id => document.getElementById(id);
+const r2 = x => Math.round((x + (x >= 0 ? 1e-9 : -1e-9)) * 100) / 100;
+const fm = x => r2(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const parse = s => { if (s == null) return NaN; s = String(s).trim().replace(/\s|€|%/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); return parseFloat(s); };
+
+// Tilgungspläne, Rundung je Zeile wie in den Lösungsskizzen der Abschlussprüfung
+function planAnn(K, i, A, maxN = 80) {
+  const rows = []; let r = r2(K);
+  if (A <= r2(K * i)) return { rows, err: 'Die Annuität ist nicht größer als die Zinsen des ersten Jahres. Das Darlehen würde nie getilgt.' };
+  for (let j = 1; j <= maxN && r > 0.004; j++) { const z = r2(r * i), t = r2(Math.min(A - z, r)); rows.push({ j, r, z, t, a: r2(z + t), e: r2(r - t) }); r = r2(r - t); }
+  return { rows };
+}
+function planAbz(K, i, n) { const rows = []; let r = r2(K); const t = r2(K / n); for (let j = 1; j <= n; j++) { const tt = j === n ? r : t, z = r2(r * i); rows.push({ j, r, z, t: tt, a: r2(z + tt), e: r2(r - tt) }); r = r2(r - tt); } return { rows }; }
+const sum = (rows, k) => r2(rows.reduce((s, x) => s + x[k], 0));
+const faktor = (i, n) => { const q = Math.pow(1 + i, n); return q * i / (q - 1); };
+
+// ---------- Rechner ----------
+const PRESETS = {
+  as: { K: 500000, i: 3.8, am: 'fix', A: 111683.28, tp: 18.54, nA: 5, nB: 5 },
+  wohn: { K: 300000, i: 3.6, am: 'tilg', A: 13800, tp: 1, nA: 30, nB: 30, onlyA: true },
+  dia: { K: 120000, i: 6, am: 'fak', A: 24403.52, tp: 14.34, nA: 6, nB: 6 },
+  ue: { K: 600000, i: 4, am: 'tilg', A: 72000, tp: 8, nA: 10, nB: 10 }
+};
+let step = null; // null = alles sichtbar, sonst Anzahl aufgedeckter Zeilen
+function setPreset(k) {
+  const p = PRESETS[k]; if (!p) return;
+  $('K').value = fm(p.K); $('i').value = String(p.i).replace('.', ','); $('A').value = fm(p.A); $('tp').value = String(p.tp).replace('.', ','); $('nA').value = p.nA; $('nB').value = p.nB;
+  document.querySelector(`input[name=am][value=${p.am}]`).checked = true; $('showA').checked = true; $('showB').checked = !p.onlyA; $('auftrag').classList.toggle('hidden', k !== 'wohn'); step = null; render();
+}
+function amode() { return document.querySelector('input[name=am]:checked').value; }
+
+let GMAX = 0; // gemeinsame Skala, wenn beide Darlehen nebeneinander stehen
+function chart(rows, w = 640, h = 230) {
+  if (!rows.length) return '';
+  const max = Math.max(GMAX, ...rows.map(x => x.a)), n = rows.length, x0 = 70, yb = h - 34, H = yb - 16, bw = Math.min(42, (w - x0 - 10) / n * 0.7), gap = (w - x0 - 10) / n;
+  const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
+  const st = nice(max / 4), top = Math.ceil(max / st) * st, k = H / top;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">`;
+  for (let v = 0; v <= top + 1e-6; v += st) s += `<line x1="${x0}" y1="${yb - v * k}" x2="${w - 5}" y2="${yb - v * k}" stroke="#ddd"/><text x="${x0 - 6}" y="${yb - v * k + 5}" font-size="13" text-anchor="end">${v.toLocaleString('de-DE')}</text>`;
+  rows.forEach((x, j) => {
+    const bx = x0 + j * gap + (gap - bw) / 2, vis = step == null || j < step, op = vis ? 1 : 0.12;
+    s += `<rect x="${bx}" y="${yb - x.t * k}" width="${bw}" height="${x.t * k}" fill="var(--t)" stroke="#444" opacity="${op}"/>`;
+    s += `<rect x="${bx}" y="${yb - (x.t + x.z) * k}" width="${bw}" height="${x.z * k}" fill="var(--z)" stroke="#444" opacity="${op}"/>`;
+    if (n <= 25 || (j + 1) % 5 === 0) s += `<text x="${bx + bw / 2}" y="${yb + 17}" font-size="13" text-anchor="middle">${x.j}</text>`;
+  });
+  s += `<line x1="${x0}" y1="${yb}" x2="${w - 5}" y2="${yb}" stroke="#333"/><text x="${(w + x0) / 2}" y="${h - 2}" font-size="13" text-anchor="middle">Jahr</text></svg>`;
+  return s;
+}
+function table(rows, rateName) {
+  let s = `<table><tr><th>Jahr</th><th>Darlehen am Jahresanfang</th><th>Zinsen</th><th>Tilgung</th><th>${rateName}</th><th>Restschuld am Jahresende</th></tr>`;
+  rows.forEach((x, j) => {
+    const cls = step == null ? '' : (j < step - 1 ? 'done' : j === step - 1 ? 'done cur' : 'hide');
+    s += `<tr class="${cls}" data-j="${x.j}"><td class="c">${x.j}</td>${[x.r, x.z, x.t, x.a, x.e].map(v => `<td class="n v">${fm(v)}</td>`).join('')}</tr>`;
+  });
+  const all = step == null || step >= rows.length;
+  s += `<tr class="sum ${all ? '' : 'hide'}"><td>Summe</td><td></td>${[sum(rows, 'z'), sum(rows, 't'), sum(rows, 'a')].map(v => `<td class="n v">${fm(v)}</td>`).join('')}<td></td></tr></table>`;
+  return s;
+}
+function wirkung(rows, label) {
+  const j = step == null ? 1 : Math.max(1, Math.min(step, rows.length)), x = rows[j - 1]; if (!x) return '';
+  return `<h3>Auswirkungen der Zahlung im Jahr ${j} (${label})</h3><div class="wirk">
+   <div style="border-color:var(--z)"><b>GuV: Zinsen sind Aufwand</b><span class="big">− ${fm(x.z)} €</span><br>Der Erfolg sinkt.</div>
+   <div style="border-color:var(--t)"><b>Bilanz: Verbindlichkeiten ggü. Kreditinstituten</b><span class="big">${fm(x.r)} → ${fm(x.e)} €</span><br>Tilgung ${fm(x.t)} €: Fremdkapital sinkt, kein Aufwand.</div>
+   <div><b>Bank: Auszahlung (Liquidität)</b><span class="big">− ${fm(x.a)} €</span><br>Zinsen + Tilgung</div></div>`;
+}
+let cur = { A: [], B: [] };
+function render() {
+  const K = parse($('K').value), i = parse($('i').value) / 100, am = amode();
+  $('lA').classList.toggle('hidden', am !== 'fix'); $('lT').classList.toggle('hidden', am !== 'tilg'); $('lN').classList.toggle('hidden', am !== 'fak');
+  $('msg').textContent = '';
+  if (!(K > 0) || !(i >= 0)) { $('msg').textContent = 'Bitte Darlehen und Zinssatz eingeben.'; return; }
+  let A, Ainfo = '';
+  if (am === 'fix') { A = parse($('A').value); Ainfo = 'Annuität vorgegeben'; }
+  if (am === 'tilg') { const tp = parse($('tp').value) / 100; A = r2(K * (i + tp)); Ainfo = `Annuität = ${fm(K)} · (${fm(i * 100)} % + ${fm(tp * 100)} %) = ${fm(A)} €`; }
+  if (am === 'fak') { const n = parseInt($('nA').value, 10); const f = faktor(i, n); A = r2(K * f); Ainfo = `Annuitätenfaktor (${n} Jahre) = ${f.toFixed(6).replace('.', ',')}, Annuität = ${fm(K)} · ${f.toFixed(6).replace('.', ',')} = ${fm(A)} €`; }
+  const nB = parseInt($('nB').value, 10);
+  const pa = planAnn(K, i, A), pb = (nB > 0 && nB <= 80) ? planAbz(K, i, nB) : { rows: [], err: 'Laufzeit des Abzahlungsdarlehens fehlt.' };
+  cur = { A: pa.rows, B: pb.rows };
+  const showA = $('showA').checked, showB = $('showB').checked, showW = $('showW').checked;
+  GMAX = Math.max(0, ...(showA ? pa.rows.map(x => x.a) : []), ...(showB ? pb.rows.map(x => x.a) : []));
+  let h = '';
+  if (showA) h += `<div class="card"><h2>Annuitätendarlehen</h2><div class="note">${Ainfo}</div>${pa.err ? `<p class="warn">${pa.err}</p>` : `
+    <div class="kpi"><div>Annuität<b>${fm(A)} €</b></div><div>Laufzeit<b>${pa.rows.length} Jahre</b></div><div>Zinsen gesamt<b>${fm(sum(pa.rows, 'z'))} €</b></div></div>
+    ${chart(pa.rows)}${legend()}${table(pa.rows, 'Annuität')}${showW ? wirkung(pa.rows, 'Annuitätendarlehen') : ''}`}</div>`;
+  if (showB) h += `<div class="card"><h2>Abzahlungsdarlehen</h2><div class="note">Tilgung = ${fm(K)} : ${nB || '?'} = ${nB ? fm(K / nB) : '?'} € je Jahr</div>${pb.err ? `<p class="warn">${pb.err}</p>` : `
+    <div class="kpi"><div>Tilgung<b>${fm(K / nB)} €</b></div><div>Laufzeit<b>${nB} Jahre</b></div><div>Zinsen gesamt<b>${fm(sum(pb.rows, 'z'))} €</b></div></div>
+    ${chart(pb.rows)}${legend()}${table(pb.rows, 'Gesamtbelastung')}${showW ? wirkung(pb.rows, 'Abzahlungsdarlehen') : ''}`}</div>`;
+  $('plans').innerHTML = h; $('plans').style.gridTemplateColumns = (showA && showB) ? '' : '1fr';
+  // Vergleich
+  if (showA && showB && pa.rows.length && pb.rows.length) {
+    const m = Math.min(5, pa.rows.length, pb.rows.length); let c = `<h2>Vergleich der Liquiditätsbelastung (Summe Zinsen + Tilgung)</h2><table><tr><th>Zeitraum</th><th>Annuitätendarlehen</th><th>Abzahlungsdarlehen</th><th>Unterschied</th></tr>`;
+    for (let k = 1; k <= m; k++) { const a = sum(pa.rows.slice(0, k), 'a'), b = sum(pb.rows.slice(0, k), 'a'); c += `<tr><td>Jahr 1${k > 1 ? ' bis ' + k : ''}</td><td class="n">${fm(a)} €</td><td class="n">${fm(b)} €</td><td class="n">${fm(Math.abs(b - a))} € ${b > a ? 'mehr beim Abzahlungsdarlehen' : b < a ? 'mehr beim Annuitätendarlehen' : ''}</td></tr>`; }
+    const za = sum(pa.rows, 'z'), zb = sum(pb.rows, 'z');
+    c += `<tr class="sum"><td>Zinsen über die gesamte Laufzeit</td><td class="n">${fm(za)} €</td><td class="n">${fm(zb)} €</td><td class="n">${fm(Math.abs(za - zb))} €</td></tr></table>`;
+    $('cmp').innerHTML = c; $('cmp').classList.remove('hidden');
+  } else $('cmp').classList.add('hidden');
+  const maxRows = Math.max(showA ? cur.A.length : 0, showB ? cur.B.length : 0);
+  $('stepNext').disabled = step == null || step >= maxRows;
+}
+const legend = () => `<div class="legend"><span><span class="sw" style="background:var(--z)"></span>Zinsen</span><span><span class="sw" style="background:var(--t)"></span>Tilgung</span></div>`;
+$('preset').onchange = e => { if (e.target.value !== 'frei') setPreset(e.target.value); };
+['K', 'i', 'A', 'tp', 'nA', 'nB'].forEach(id => $(id).addEventListener('input', () => { $('preset').value = 'frei'; render(); }));
+document.querySelectorAll('input[name=am]').forEach(r => r.onchange = render);
+['showA', 'showB', 'showW'].forEach(id => $(id).onchange = render);
+$('stepStart').onclick = () => { step = 0; render(); };
+$('stepNext').onclick = () => { step = (step || 0) + 1; render(); };
+$('stepAll').onclick = () => { step = null; render(); };
+document.addEventListener('keydown', e => { if ($('secR').classList.contains('hidden')) return; if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if ((e.key === ' ' || e.key === 'ArrowRight') && step != null) { e.preventDefault(); $('stepNext').click(); } });
+
+// ---------- Üben ----------
+let U = null;
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const FIRMEN = ['Regnitz Metallbau AG, Bamberg', 'Hallstadter Kunststofftechnik AG', 'Frankenland Möbelwerk AG, Bamberg', 'Domblick Druck AG, Bamberg', 'Hauptsmoor Holzbau AG, Strullendorf', 'Aurachtal Elektronik AG, Hirschaid'];
+const OBJ = ['eine neue Lagerhalle', 'eine Fertigungsanlage', 'eine Photovoltaikanlage für das Werksdach', 'ein Hochregallager', 'zwei CNC-Maschinen'];
+function newTask() {
+  let art = $('uArt').value; if (art === 'mix') art = pick(['fix', 'tilg', 'abz']);
+  const K = rnd(4, 36) * 25000, ip = pick([3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8]), i = ip / 100, f = pick(FIRMEN), o = pick(OBJ);
+  let text = `Die <b>${f}</b> finanziert ${o} am 01.01. mit einem Darlehen über <b>${fm(K)} €</b>. Zinsen und Tilgung sind jeweils am Jahresende fällig. `, rows, rate;
+  if (art === 'fix') { const n = rnd(5, 15), A = r2(K * faktor(i, n)); text += `Es handelt sich um ein <b>Annuitätendarlehen</b> mit einem Zinssatz von <b>${fm(ip)} % p. a.</b> Die jährliche Annuität beträgt <b>${fm(A)} €</b>.`; rows = planAnn(K, i, A).rows; rate = 'Annuität'; }
+  if (art === 'tilg') { const tp = pick([2, 3, 4, 5, 6, 8, 9, 10, 12]); text += `Es handelt sich um ein <b>Annuitätendarlehen</b> mit einem Zinssatz von <b>${fm(ip)} % p. a.</b> und <b>${tp} % Tilgung im ersten Jahr</b>.`; rows = planAnn(K, i, r2(K * (i + tp / 100))).rows; rate = 'Annuität'; }
+  if (art === 'abz') { const n = rnd(4, 12); text += `Es handelt sich um ein <b>Abzahlungsdarlehen</b> mit einem Zinssatz von <b>${fm(ip)} % p. a.</b> und einer Laufzeit von <b>${n} Jahren</b>.`; rows = planAbz(K, i, n).rows; rate = 'Gesamtbelastung'; }
+  U = { rows: rows.slice(0, 2), rate };
+  $('uTask').innerHTML = text;
+  let s = `<tr><th>Jahr</th><th>Darlehen am Jahresanfang</th><th>Zinsen</th><th>Tilgung</th><th>${rate}</th><th>Restschuld am Jahresende</th></tr>`;
+  U.rows.forEach((x, j) => { s += `<tr><td class="c">${x.j}</td>${['r', 'z', 't', 'a', 'e'].map(k => `<td><input type="text" data-j="${j}" data-k="${k}" style="width:100%"></td>`).join('')}</tr>`; });
+  s += `<tr><td colspan="4" style="text-align:right">Liquiditätsbelastung Jahre 1 und 2</td><td><input type="text" data-k="liq" style="width:100%"></td><td></td></tr>`;
+  $('uTab').innerHTML = s; $('uRes').textContent = '';
+}
+function soll(inp) { const k = inp.dataset.k; if (k === 'liq') return r2(U.rows[0].a + U.rows[1].a); return U.rows[+inp.dataset.j][k]; }
+$('uNew').onclick = newTask;
+$('uCheck').onclick = () => { if (!U) return; let ok = 0, n = 0; document.querySelectorAll('#uTab input').forEach(inp => { if (inp.value.trim() === '') { inp.className = ''; return; } n++; const good = Math.abs(parse(inp.value) - soll(inp)) < 0.015; inp.className = good ? 'ok' : 'bad'; if (good) ok++; }); $('uRes').textContent = n ? `${ok} von ${n} ausgefüllten Feldern sind richtig.` : 'Noch nichts eingetragen.'; };
+$('uSol').onclick = () => { if (!U) return; document.querySelectorAll('#uTab input').forEach(inp => { inp.value = fm(soll(inp)); inp.className = 'ok'; }); $('uRes').textContent = 'Lösung eingetragen. Rechenweg: Zinsen = Darlehen am Jahresanfang · Zinssatz. ' + (U.rate === 'Annuität' ? 'Tilgung = Annuität − Zinsen.' : 'Tilgung = Darlehen : Laufzeit, Gesamtbelastung = Zinsen + Tilgung.') + ' Restschuld = Darlehen − Tilgung.'; };
+
+// ---------- Tabs ----------
+$('tabR').onclick = () => { $('secR').classList.remove('hidden'); $('secU').classList.add('hidden'); $('tabR').classList.add('on'); $('tabU').classList.remove('on'); };
+$('tabU').onclick = () => { $('secU').classList.remove('hidden'); $('secR').classList.add('hidden'); $('tabU').classList.add('on'); $('tabR').classList.remove('on'); if (!U) newTask(); };
+setPreset('as');
+</script>
+</body>
+</html>

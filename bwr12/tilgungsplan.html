@@ -99,7 +99,7 @@ input.bad{background:#FBE5D6;border-color:var(--red)}
         <div style="font-weight:bold;margin-bottom:4px">Anzeige</div>
         <div class="radio">
           <label><input type="checkbox" id="showA" checked> Annuitätendarlehen</label>
-          <label><input type="checkbox" id="showB" checked> Abzahlungsdarlehen</label>
+          <label><input type="checkbox" id="showB"> Abzahlungsdarlehen</label>
           <label><input type="checkbox" id="showW"> Auswirkungen auf Erfolg und Bilanz</label>
         </div>
         <div class="row" style="margin-top:6px">
@@ -117,7 +117,6 @@ input.bad{background:#FBE5D6;border-color:var(--red)}
     </div>
   </div>
   <div class="grid2" id="plans"></div>
-  <div class="card" id="cmp"></div>
 </section>
 
 <!-- ================= Üben ================= -->
@@ -166,7 +165,7 @@ const faktor = (i, n) => { const q = Math.pow(1 + i, n); return q * i / (q - 1);
 
 // ---------- Rechner ----------
 const PRESETS = {
-  as: { K: 500000, i: 3.8, am: 'fix', A: 111683.28, tp: 18.54, nA: 5, nB: 5 },
+  as: { K: 500000, i: 3.8, am: 'fix', A: 111683.28, tp: 18.54, nA: 5, nB: 5, onlyA: true },
   wohn: { K: 300000, i: 3.6, am: 'tilg', A: 13800, tp: 1, nA: 30, nB: 30, onlyA: true },
   dia: { K: 120000, i: 6, am: 'fak', A: 24403.52, tp: 14.34, nA: 6, nB: 6 },
   ue: { K: 600000, i: 4, am: 'tilg', A: 72000, tp: 8, nA: 10, nB: 10 }
@@ -236,14 +235,6 @@ function render() {
     <div class="kpi"><div>Tilgung<b>${fm(K / nB)} €</b></div><div>Laufzeit<b>${nB} Jahre</b></div><div>Zinsen gesamt<b>${fm(sum(pb.rows, 'z'))} €</b></div></div>
     ${chart(pb.rows)}${legend()}${table(pb.rows, 'Gesamtbelastung')}${showW ? wirkung(pb.rows, 'Abzahlungsdarlehen') : ''}`}</div>`;
   $('plans').innerHTML = h; $('plans').style.gridTemplateColumns = (showA && showB) ? '' : '1fr';
-  // Vergleich
-  if (showA && showB && pa.rows.length && pb.rows.length) {
-    const m = Math.min(5, pa.rows.length, pb.rows.length); let c = `<h2>Vergleich der Liquiditätsbelastung (Summe Zinsen + Tilgung)</h2><table><tr><th>Zeitraum</th><th>Annuitätendarlehen</th><th>Abzahlungsdarlehen</th><th>Unterschied</th></tr>`;
-    for (let k = 1; k <= m; k++) { const a = sum(pa.rows.slice(0, k), 'a'), b = sum(pb.rows.slice(0, k), 'a'); c += `<tr><td>Jahr 1${k > 1 ? ' bis ' + k : ''}</td><td class="n">${fm(a)} €</td><td class="n">${fm(b)} €</td><td class="n">${fm(Math.abs(b - a))} € ${b > a ? 'mehr beim Abzahlungsdarlehen' : b < a ? 'mehr beim Annuitätendarlehen' : ''}</td></tr>`; }
-    const za = sum(pa.rows, 'z'), zb = sum(pb.rows, 'z');
-    c += `<tr class="sum"><td>Zinsen über die gesamte Laufzeit</td><td class="n">${fm(za)} €</td><td class="n">${fm(zb)} €</td><td class="n">${fm(Math.abs(za - zb))} €</td></tr></table>`;
-    $('cmp').innerHTML = c; $('cmp').classList.remove('hidden');
-  } else $('cmp').classList.add('hidden');
   const maxRows = Math.max(showA ? cur.A.length : 0, showB ? cur.B.length : 0);
   $('stepNext').disabled = step == null || step >= maxRows;
 }
